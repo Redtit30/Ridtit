@@ -1,0 +1,37 @@
+/* ===== cods.css — หน้าล็อกอิน/สมัครสมาชิก ===== */
+:root { --paper:#f3f6f4; --ink:#17302b; --muted:#5b6f6a; --line:#cfdad6; --header:#12423a; --free:#2e8b57; --late:#b32d2d; }
+* { box-sizing: border-box; }
+html, body { width: 100%; min-height: 100%; margin: 0; }
+body { font-family: "Sarabun","Noto Sans Thai",system-ui,sans-serif; font-size: 1.05rem; line-height: 1.6; color: var(--ink); background: var(--paper); }
+
+/* เต็มจอ แบ่งสองฝั่ง */
+.login-page { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+.brand { background: var(--header); color: #fff; padding: 3rem 2.5rem; display: flex; flex-direction: column; justify-content: center; }
+.brand h1 { margin: 0 0 0.75rem; font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 800; line-height: 1.25; }
+.brand p { margin: 0 0 1.5rem; color: #bfd9d2; }
+.brand ol { margin: 0; padding-left: 1.3rem; color: #e3f1ed; }
+.brand li { margin: 0.3rem 0; }
+
+.panel { padding: 3rem 2.5rem; display: flex; flex-direction: column; justify-content: center; }
+.panel > * { width: 100%; max-width: 28rem; }
+
+.switch { display: flex; margin-bottom: 1.25rem; border-bottom: 2px solid var(--line); }
+.switch button { font: inherit; padding: 0.6rem 1.2rem; cursor: pointer; border: none; background: none; color: var(--muted); border-bottom: 4px solid transparent; margin-bottom: -2px; }
+.switch button.is-active { color: var(--ink); font-weight: 600; border-bottom-color: var(--header); }
+
+h2 { margin: 0 0 0.5rem; font-size: 1.4rem; }
+form[hidden] { display: none; }
+label { display: block; margin-top: 0.8rem; font-weight: 600; }
+input { width: 100%; font: inherit; padding: 0.55rem 0.75rem; border: 2px solid var(--line); border-radius: 6px; background: #fff; }
+input:focus-visible, button:focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
+
+.primary { width: 100%; margin-top: 1.25rem; font: inherit; font-weight: 600; padding: 0.65rem 1rem; border: 2px solid var(--header); border-radius: 6px; background: var(--header); color: #fff; cursor: pointer; }
+.primary:hover { background: #0c2f29; }
+
+.msg { min-height: 1.6rem; margin: 1rem 0 0; font-weight: 600; color: var(--late); }
+.msg.ok { color: var(--free); }
+
+@media (max-width: 800px) {
+  .login-page { grid-template-columns: 1fr; min-height: 0; }
+  .brand, .panel { padding: 1.75rem 1.25rem; }
+}

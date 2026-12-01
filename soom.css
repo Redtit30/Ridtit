@@ -1,0 +1,130 @@
+/* ===== ตัวแปรสี ===== */
+:root {
+  --paper: #f3f6f4;
+  --ink: #17302b;
+  --muted: #5b6f6a;
+  --line: #cfdad6;
+  --panel: #ffffff;
+  --header: #12423a;
+  --free: #2e8b57;
+  --borrowed: #d9822b;
+  --reserved: #3b6fb6;
+  --late: #b32d2d;
+}
+
+* { box-sizing: border-box; }
+
+html, body { width: 100%; margin: 0; }
+
+body {
+  font-family: "Sarabun", "Noto Sans Thai", system-ui, sans-serif;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+/* ===== เต็มความกว้างจอ ไม่จำกัดความกว้าง ไม่จัดกึ่งกลาง ===== */
+.site-header { width: 100%; background: var(--header); color: #fff; padding: 1.5rem 1.25rem; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 0.75rem 1.5rem; }
+.site-header h1 { margin: 0 0 0.25rem; font-size: clamp(1.6rem, 3.5vw, 2.4rem); font-weight: 800; line-height: 1.25; }
+.site-header p { margin: 0; color: #bfd9d2; }
+
+main { width: 100%; padding: 1rem 1.25rem 2rem; }
+h2 { margin: 0 0 0.6rem; font-size: 1.3rem; }
+h3 { margin: 0 0 0.6rem; font-size: 1.1rem; }
+h2 span { color: var(--muted); font-weight: 400; }
+
+/* ===== กราฟด้านบน ===== */
+.chart { width: 100%; background: var(--panel); border: 1px solid var(--line); padding: 1rem 1.25rem; }
+.bar { display: flex; height: 2rem; border-radius: 4px; overflow: hidden; background: var(--line); }
+.bar span { min-width: 0; }
+.bar .free { background: var(--free); }
+.bar .borrowed { background: var(--borrowed); }
+.bar .reserved { background: var(--reserved); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin: 0.5rem 0 0.75rem; padding: 0; list-style: none; }
+.dot { display: inline-block; width: 0.8rem; height: 0.8rem; margin-right: 0.4rem; border-radius: 50%; }
+.dot.free { background: var(--free); }
+.dot.borrowed { background: var(--borrowed); }
+.dot.reserved { background: var(--reserved); }
+
+/* ไทม์ไลน์รายชิ้น (เลื่อนดูได้) */
+.timeline { max-height: 17rem; overflow-y: auto; border-top: 1px solid var(--line); padding-top: 0.5rem; font-size: 0.9rem; }
+.tl-head, .tl-row { display: grid; grid-template-columns: 4.5rem 1fr; align-items: center; gap: 0.5rem; }
+.tl-head div { display: flex; justify-content: space-between; color: var(--muted); }
+.tl-row { margin: 0.15rem 0; }
+.tl-track { background: #edf2f0; border-radius: 3px; height: 1.45rem; }
+.tl-track i {
+  display: block; height: 100%; padding: 0 0.5rem; border-radius: 3px;
+  color: #fff; font-style: normal; line-height: 1.45rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tl-track .free { background: var(--free); }
+.tl-track .borrowed { background: var(--borrowed); }
+.tl-track .reserved { background: var(--reserved); }
+.tl-track .late { background: var(--late); }
+
+/* ===== เมนูแท็บ ===== */
+.tabs { display: flex; gap: 0.25rem; margin: 1.25rem 0 0; }
+.tabs button {
+  font: inherit; padding: 0.6rem 1.4rem; cursor: pointer;
+  border: 1px solid var(--line); border-bottom: none; border-radius: 6px 6px 0 0;
+  background: #e7efec; color: var(--muted);
+}
+.tabs button.is-active { background: var(--panel); color: var(--ink); font-weight: 600; box-shadow: inset 0 3px 0 var(--header); }
+.tabs button span { margin-left: 0.3rem; font-weight: 400; }
+
+/* ===== ตาราง (เต็มความกว้าง) ===== */
+.table-wrap { width: 100%; background: var(--panel); border: 1px solid var(--line); overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 0.7rem 1rem; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+thead th { background: #e7efec; font-weight: 600; }
+tbody tr:last-child td { border-bottom: none; }
+tr[hidden] { display: none; }
+td.code { width: 1%; font-weight: 800; }
+th:nth-child(n+5), td:nth-child(n+5) { width: 1%; }
+.empty { margin: 1rem 0; color: var(--muted); }
+
+/* ===== ปุ่ม ยืม / จอง (แยกคอลัมน์) ===== */
+td button {
+  font: inherit; min-width: 6.5rem; padding: 0.35rem 0.9rem; cursor: pointer;
+  border: 2px solid; border-radius: 6px; background: var(--panel);
+}
+td button.borrow { border-color: var(--free); color: var(--free); }
+td button.reserve { border-color: var(--reserved); color: var(--reserved); }
+td button.borrow:hover:not(:disabled) { background: var(--free); color: #fff; }
+td button.reserve:hover:not(:disabled) { background: var(--reserved); color: #fff; }
+td button:disabled { border-color: var(--line); color: #9aa8a4; background: #f3f6f4; cursor: not-allowed; }
+button:focus-visible, input:focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
+
+/* ===== กล่องกรอกชื่อ ===== */
+dialog { border: 1px solid var(--line); border-radius: 8px; padding: 1.25rem 1.5rem; width: min(26rem, 92vw); font-family: inherit; color: var(--ink); }
+dialog::backdrop { background: rgba(18, 66, 58, 0.5); }
+dialog label { display: block; margin-bottom: 0.25rem; font-weight: 600; }
+dialog input { width: 100%; font: inherit; padding: 0.5rem 0.7rem; border: 2px solid var(--line); border-radius: 6px; }
+.actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }
+.actions button { font: inherit; padding: 0.45rem 1.2rem; border-radius: 6px; cursor: pointer; border: 2px solid var(--header); background: var(--panel); color: var(--header); }
+.actions #ok { background: var(--header); color: #fff; }
+
+/* ===== มือถือ ===== */
+@media (max-width: 720px) {
+  .tabs button { padding: 0.6rem 0.7rem; }
+  .tl-head, .tl-row { grid-template-columns: 3.8rem 1fr; }
+}
+
+/* ===== นาฬิกา และช่องวันที่/เวลา ===== */
+.clock { text-align: right; }
+.clock b { display: block; font-size: 2.1rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.clock span { color: #bfd9d2; }
+#due-fields label, dialog > form > label { margin-top: 0.75rem; }
+dialog input[type="date"], dialog input[type="time"] { margin-bottom: 0.25rem; }
+.err { min-height: 1.4rem; margin: 0.5rem 0 0; color: var(--late); font-weight: 600; }
+@media (max-width: 720px) { .clock { text-align: left; } }
+
+/* ===== แถบผู้ใช้ ===== */
+.clock-wrap { text-align: right; }
+.userbar { display: flex; justify-content: flex-end; align-items: center; gap: 0.75rem; margin-top: 0.4rem; color: #bfd9d2; }
+.userbar b { color: #fff; }
+.userbar button { font: inherit; padding: 0.2rem 0.9rem; border: 2px solid #bfd9d2; border-radius: 6px; background: transparent; color: #fff; cursor: pointer; }
+.userbar button:hover { background: #fff; color: var(--header); }
+@media (max-width: 720px) { .clock-wrap { text-align: left; } .userbar { justify-content: flex-start; } }

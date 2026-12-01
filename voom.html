@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>สถานะการยืมอุปกรณ์คอมพิวเตอร์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="soom.css">
+  <script>if (!sessionStorage.getItem("soom_session")) location.replace("index.html");</script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div>
+      <h1>สถานะการยืมอุปกรณ์คอมพิวเตอร์</h1>
+      <p>ดูว่าอุปกรณ์ชิ้นไหนว่าง ถูกยืม หรือถูกจองไว้ — กดจองเพื่อกันไม่ให้คนอื่นยืมซ้ำ</p>
+    </div>
+    <div class="clock-wrap">
+      <div class="clock" id="clock"></div>
+      <div class="userbar" id="userbar"></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- กราฟด้านบน: ว่าง / ถูกยืม / จอง และวันที่ต้องคืน -->
+    <section class="chart" aria-label="กราฟสถานะอุปกรณ์">
+      <h2>ภาพรวมอุปกรณ์ <span id="total"></span></h2>
+      <div class="bar" id="bar" role="img" aria-label="สัดส่วนสถานะอุปกรณ์"><span class="free"></span><span class="borrowed"></span><span class="reserved"></span></div>
+      <ul class="legend">
+        <li><i class="dot free"></i>ว่าง <b id="n-free"></b></li>
+        <li><i class="dot borrowed"></i>ถูกยืม (แถบยาวถึงวันที่ต้องคืน) <b id="n-borrowed"></b></li>
+        <li><i class="dot reserved"></i>จองแล้ว <b id="n-reserved"></b></li>
+      </ul>
+      <div class="timeline" id="timeline" aria-label="ไทม์ไลน์การคืนอุปกรณ์ 14 วันข้างหน้า"></div>
+    </section>
+
+    <!-- เมนูแยกสถานะ -->
+    <nav class="tabs" role="tablist" aria-label="สถานะอุปกรณ์">
+      <button role="tab" data-tab="free" class="is-active">ว่าง <span id="t-free"></span></button>
+      <button role="tab" data-tab="borrowed">ยืมสินค้าแล้ว <span id="t-borrowed"></span></button>
+      <button role="tab" data-tab="reserved">จองแล้ว <span id="t-reserved"></span></button>
+    </nav>
+
+    <!-- ข้อมูลอุปกรณ์ 25 รายการ: data-status = free | borrowed | reserved -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">รหัส</th>
+            <th scope="col">อุปกรณ์</th>
+            <th scope="col">ผู้ยืม / ผู้จอง</th>
+            <th scope="col">กำหนดคืน</th>
+            <th scope="col">ยืม</th>
+            <th scope="col">จอง</th>
+          </tr>
+        </thead>
+        <tbody id="items">
+          <tr data-status="free"><td class="code">NB-001</td><td>โน้ตบุ๊ก Lenovo ThinkPad</td><td class="who"></td><td class="due"></td><td><button class="borrow"></button></td><td><button class="reserve"></button></td></tr>
+          <tr data-status="borrowed" data-who="สมชาย ใจดี" data-due="2026-10-30T16:00"><td class="code">NB-002</td><td>โน้ตบุ๊ก Acer Aspire</td><td class="who"></td><td class="due"></td><td><button class="borrow"></button></td><td><button class="reserve"></button></td></tr>
+          <tr data-status="free"><td class="code">NB-003</td><td>โน้ตบุ๊ก HP ProBook</td><td class="who"></td><td class="due"></td><td><button class="borrow"></button></td><td><button class="reserve"></button></td></tr>
+          <tr data-status="borrowed" data-who="วิภา แสงทอง" data-due="2026-11-02T16:00"><td class="code">NB-004</td><td>โน้ตบุ๊ก Dell Latitude</td><td class="who"></td><td class="due"></td><td><button class="borrow"></button></td><td><button class="reserve"></button></td></tr>
+          <tr data-status="free"><td class="code">NB-005</td><td>โน้ตบุ๊ก ASUS VivoBook</td><td class="who"></td><td class="due"></td><td><button class="borrow"></button></td><td><button class="reserve"></button></td></tr>
+          <tr data-status="free"><td class="code">NB-006</td><td>โน้ตบุ๊ก MSI Modern</td><td class="who"></td><td class="due"></td><td><button class="borrow"></button></td><td><button class="reserve"></button></td></tr>
+          <tr data-status="free"><td class="code">NB-007</td><td>โน้ตบุ๊ก Lenovo IdeaPad</td><td class="who"></td><td class="due"></td><td><button class="borrow"></button></td><td><button class="reserve"></button></td></tr>
+          <tr data-status="borrowed" data-who="สมหญิง รักเรียน" data-due="2026-10-28T16:00"><td class="code">TB-001</td><td>แท็บเล็ต iPad (รุ่นที่ 9)</td><td class="who"></td><td class="due"></td><td><button class="borrow"></button></td><td><button class="reserve"></button></td></tr>
+          <tr data-status="free"><td class="code">TB-002</td><td>แท็บเล็ต Samsung Galaxy Tab</td><td class="who"></td><td class="due"></td><td><button class="borrow"></button></td><td><button class="reserve"></button></td></tr>
+          <tr data-status="free"><td class="code">DT-001</td><td>คอมพิวเตอร์ตั้งโต๊ะ All-in-One</td><td class="who"></td><td class="due"></td><td><button class="borrow"></button></td><td><button class="reserve"></button></td></tr>
+          <tr data-status="borrowed" data-who="กิตติ ศรีสุข" data-due="2026-11-05T16:00"><td class="code">DT-002</td><td>คอมพิวเตอร์ตั้งโต๊ะ Mini PC</td><td class="who"></td><td class="due"></td><td><button class="borrow"></button></td><td><button class="reserve"></button></td></tr>
+          <tr data-status="free"><td class="code">MN-001</td><td>จอมอนิเตอร์ 24 นิ้ว</td><td class="who"></td><td class="due"></td><td><button class="borrow"></button></td><td><button class="reserve"></button></td></tr>
+          <tr data-status="borrowed" data-who="รัตนา บุญมี" data-due="2026-10-31T16:00"><td class="code">MN-002</td><td>จอมอนิเตอร์ 27 นิ้ว</td><td class="who"></td><td class="due"></td><td><button class="borrow"></button></td><td><button class="reserve"></button></td></tr>
+          <tr data-status="free"><td class="code">PJ-001</td><td>โปรเจกเตอร์ Epson</td><td class="who"></td><td class="due"></td><td><button class="borrow"></button></td><td><button class="reserve"></button></td></tr>
+          <tr data-status="free"><td class="code">MS-001</td><td>เมาส์ไร้สาย Logitech</td><td class="who"></td><td class="due"></td><td><button class="borrow"></button></td><td><button class="reserve"></button></td></tr>
+          <tr data-status="reserved" data-who="มานี มีสุข"><td class="code">MS-002</td><td>เมาส์ไร้สาย Logitech</td><td class="who"></td><td class="due"></td><td><button class="borrow"></button></td><td><button class="reserve"></button></td></tr>
+          <tr data-status="free"><td class="code">KB-001</td><td>คีย์บอร์ดไร้สาย</td><td class="who"></td><td class="due"></td><td><button class="borrow"></button></td><td><button class="reserve"></button></td></tr>
+          <tr data-status="reserved" data-who="ปิติ ชนะภัย"><td class="code">HD-001</td><td>ฮาร์ดดิสก์พกพา 1 TB</td><td class="who"></td><td class="due"></td><td><button class="borrow"></button></td><td><button class="reserve"></button></td></tr>
+          <tr data-status="free"><td class="code">FD-001</td><td>แฟลชไดรฟ์ 64 GB</td><td class="who"></td><td class="due"></td><td><button class="borrow"></button></td><td><button class="reserve"></button></td></tr>
+          <tr data-status="borrowed" data-who="นภา ดาวเด่น" data-due="2026-11-03T16:00"><td class="code">HS-001</td><td>หูฟังพร้อมไมค์</td><td class="who"></td><td class="due"></td><td><button class="borrow"></button></td><td><button class="reserve"></button></td></tr>
+          <tr data-status="borrowed" data-who="ธนา พึ่งตน" data-due="2026-10-29T16:00"><td class="code">WC-001</td><td>เว็บแคม Full HD</td><td class="who"></td><td class="due"></td><td><button class="borrow"></button></td><td><button class="reserve"></button></td></tr>
+          <tr data-status="free"><td class="code">RT-001</td><td>เราเตอร์ Wi-Fi พกพา</td><td class="who"></td><td class="due"></td><td><button class="borrow"></button></td><td><button class="reserve"></button></td></tr>
+          <tr data-status="reserved" data-who="อรุณ แก้วใส"><td class="code">PR-001</td><td>เครื่องพรินเตอร์พกพา</td><td class="who"></td><td class="due"></td><td><button class="borrow"></button></td><td><button class="reserve"></button></td></tr>
+          <tr data-status="free"><td class="code">SP-001</td><td>ลำโพงบลูทูธ</td><td class="who"></td><td class="due"></td><td><button class="borrow"></button></td><td><button class="reserve"></button></td></tr>
+          <tr data-status="free"><td class="code">AD-001</td><td>อะแดปเตอร์ HDMI / USB-C</td><td class="who"></td><td class="due"></td><td><button class="borrow"></button></td><td><button class="reserve"></button></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="empty" id="empty" hidden>ไม่มีอุปกรณ์ในหมวดนี้</p>
+  </main>
+
+  <!-- ช่องกรอกชื่อ (และวันที่/เวลาคืนเมื่อยืม) -->
+  <dialog id="dlg">
+    <form method="dialog" id="form">
+      <h3 id="dlg-title"></h3>
+      <label for="name">ชื่อ-นามสกุล</label>
+      <input id="name" name="name" type="text" required maxlength="60" autocomplete="name" placeholder="กรอกชื่อก่อนดำเนินการ">
+      <div id="due-fields" hidden>
+        <label for="due-date">กำหนดคืน — วันที่</label>
+        <input id="due-date" type="date">
+        <label for="due-time">เวลาที่คืน</label>
+        <input id="due-time" type="time">
+      </div>
+      <p class="err" id="err" role="alert"></p>
+      <div class="actions">
+        <button type="button" id="cancel">ยกเลิก</button>
+        <button type="submit" id="ok">ยืนยัน</button>
+      </div>
+    </form>
+  </dialog>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  /* ผู้ใช้ที่ล็อกอิน และสิทธิ์: admin ยกเลิกได้ทุกรายการ, ผู้ใช้ทั่วไปยกเลิกได้เฉพาะของตัวเอง */
+  const session = JSON.parse(sessionStorage.getItem('soom_session') || 'null') || {username:'', name:'', role:''};
+  const can = r => session.role === 'admin' || (!!r.dataset.owner && r.dataset.owner === session.username);
+
+  const rows = [...document.querySelectorAll('#items tr')];
+  const DAY = 864e5, SPAN = 14;
+  const fmt = d => {
+    const x = new Date(d);
+    const date = x.toLocaleDateString('th-TH', {day:'numeric', month:'short', year:'numeric'});
+    return String(d).includes('T') ? date + ' ' + x.toLocaleTimeString('th-TH', {hour:'2-digit', minute:'2-digit'}) + ' น.' : date;
+  };
+  let tab = 'free', pending = null;
+
+  function render() {
+    const n = {free:0, borrowed:0, reserved:0};
+    rows.forEach(r => {
+      const s = r.dataset.status; n[s]++;
+      r.hidden = s !== tab;
+      r.querySelector('.who').textContent = r.dataset.who || '–';
+      r.querySelector('.due').textContent = r.dataset.due ? fmt(r.dataset.due) : '–';
+      const b = r.querySelector('.borrow'), v = r.querySelector('.reserve');
+      b.textContent = s === 'borrowed' ? 'คืนอุปกรณ์' : 'ยืม';
+      b.disabled = s === 'reserved' || (s === 'borrowed' && !can(r));
+      b.title = s === 'borrowed' && !can(r) ? 'ยกเลิกได้เฉพาะผู้ยืมหรือแอดมิน' : '';
+      v.textContent = s === 'reserved' ? 'ยกเลิกจอง' : 'จอง';
+      v.disabled = s === 'borrowed' || (s === 'reserved' && !can(r));
+      v.title = s === 'reserved' && !can(r) ? 'ยกเลิกได้เฉพาะผู้จองหรือแอดมิน' : '';
+    });
+    ['free','borrowed','reserved'].forEach((k, i) => {
+      $('n-' + k).textContent = n[k]; $('t-' + k).textContent = n[k];
+      $('bar').children[i].style.flex = n[k];
+    });
+    $('total').textContent = '(' + rows.length + ' ชิ้น)';
+    $('empty').hidden = n[tab] > 0;
+    drawTimeline();
+  }
+
+  /* กราฟไทม์ไลน์: ถูกยืม = แถบยาวถึงวันคืน, จอง = แถบฟ้า, ว่าง = แถบเขียว */
+  function drawTimeline() {
+    const t0 = new Date(), order = {borrowed:0, reserved:1, free:2};
+    let h = '<div class="tl-head"><span></span><div><span>' + fmt(t0.getTime()) + '</span><span>' + fmt(t0.getTime() + SPAN*DAY) + '</span></div></div>';
+    [...rows].sort((a, b) => order[a.dataset.status] - order[b.dataset.status]
+        || (a.dataset.due || '').localeCompare(b.dataset.due || ''))
+      .forEach(r => {
+        const s = r.dataset.status, code = r.querySelector('.code').textContent;
+        let w = 100, label = 'ว่าง', cls = s;
+        if (s === 'borrowed') {
+          const days = (new Date(r.dataset.due) - t0) / DAY;
+          w = Math.max(10, Math.min(100, days / SPAN * 100));
+          label = days < 0 ? 'เลยกำหนดคืน ' + fmt(r.dataset.due) : 'คืน ' + fmt(r.dataset.due) + ' · ' + r.dataset.who;
+          if (days < 0) cls += ' late';
+        } else if (s === 'reserved') {
+          label = 'จองโดย ' + r.dataset.who;
+        }
+        h += '<div class="tl-row"><b>' + esc(code) + '</b><div class="tl-track"><i class="' + cls + '" style="width:' + w + '%">' + esc(label) + '</i></div></div>';
+      });
+    $('timeline').innerHTML = h;
+  }
+
+  document.querySelector('.tabs').addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    tab = t.dataset.tab;
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('is-active', x === t));
+    render();
+  });
+
+  $('items').addEventListener('click', e => {
+    const btn = e.target.closest('button'); if (!btn || btn.disabled) return;
+    const r = btn.closest('tr'), s = r.dataset.status;
+    const isCancel = (s === 'borrowed' && btn.classList.contains('borrow')) || (s === 'reserved' && btn.classList.contains('reserve'));
+    if (isCancel && !can(r)) return;
+    if (btn.classList.contains('borrow')) {
+      if (s === 'borrowed') { r.dataset.status = 'free'; r.dataset.who = ''; r.dataset.due = ''; r.dataset.owner = ''; render(); }
+      else ask(r, 'borrowed', 'ยืม ' + r.querySelector('.code').textContent);
+    } else {
+      if (s === 'reserved') { r.dataset.status = 'free'; r.dataset.who = ''; r.dataset.owner = ''; render(); }
+      else ask(r, 'reserved', 'จอง ' + r.querySelector('.code').textContent);
+    }
+  });
+
+  function ask(row, status, title) {
+    pending = {row, status};
+    const isBorrow = status === 'borrowed';
+    $('dlg-title').textContent = title + ' — กรอกชื่อก่อนดำเนินการ';
+    $('name').value = session.name;
+    $('err').textContent = '';
+    $('due-fields').hidden = !isBorrow;
+    $('due-date').required = $('due-time').required = isBorrow;
+    if (isBorrow) {
+      const d = new Date(); d.setDate(d.getDate() + 7);
+      $('due-date').value = d.toLocaleDateString('sv-SE');
+      $('due-date').min = new Date().toLocaleDateString('sv-SE');
+      $('due-time').value = '16:00';
+    }
+    $('dlg').showModal();
+    $('name').focus();
+  }
+
+  $('cancel').addEventListener('click', () => $('dlg').close());
+
+  $('form').addEventListener('submit', e => {
+    const who = $('name').value.trim();
+    if (!pending || !who) { e.preventDefault(); $('err').textContent = 'กรุณากรอกชื่อ'; return; }
+    let due = '';
+    if (pending.status === 'borrowed') {
+      due = $('due-date').value + 'T' + $('due-time').value;
+      if (new Date(due) <= new Date()) { e.preventDefault(); $('err').textContent = 'กำหนดคืนต้องเป็นเวลาในอนาคต'; return; }
+    }
+    const r = pending.row;
+    r.dataset.status = pending.status; r.dataset.who = who; r.dataset.due = due; r.dataset.owner = session.username;
+    pending = null;
+    render();
+  });
+
+  /* นาฬิกา */
+  function tick() {
+    const n = new Date();
+    $('clock').innerHTML = '<b>' + n.toLocaleTimeString('th-TH', {hour:'2-digit', minute:'2-digit', second:'2-digit'}) + ' น.</b><span>'
+      + n.toLocaleDateString('th-TH', {weekday:'long', day:'numeric', month:'long', year:'numeric'}) + '</span>';
+  }
+  tick();
+  setInterval(tick, 1000);
+  setInterval(drawTimeline, 60000);
+
+  /* แถบผู้ใช้ + ออกจากระบบ */
+  $('userbar').innerHTML = '<span>ผู้ใช้: <b></b>' + (session.role === 'admin' ? ' (แอดมิน)' : '') + '</span><button type="button" id="logout">ออกจากระบบ</button>';
+  $('userbar').querySelector('b').textContent = session.name;
+  $('logout').addEventListener('click', () => { sessionStorage.removeItem('soom_session'); location.replace('index.html'); });
+
+  render();
+</script>
+</body>
+</html>

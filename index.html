@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>เข้าสู่ระบบ — ระบบยืมอุปกรณ์คอมพิวเตอร์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="cods.css">
+</head>
+<body>
+  <div class="login-page">
+
+    <aside class="brand">
+      <h1>ระบบยืมอุปกรณ์คอมพิวเตอร์</h1>
+      <p>สมัครสมาชิกก่อน แล้วจึงเข้าสู่ระบบเพื่อดูสถานะ ยืม และจองอุปกรณ์</p>
+      <ol>
+        <li>สมัครสมาชิกด้วยชื่อผู้ใช้และรหัสผ่านของคุณ</li>
+        <li>เข้าสู่ระบบด้วยบัญชีที่สมัครไว้</li>
+        <li>ยืมหรือจองอุปกรณ์ที่ว่าง</li>
+      </ol>
+    </aside>
+
+    <main class="panel">
+      <div class="switch" role="tablist">
+        <button type="button" data-view="register" class="is-active">1. สมัครสมาชิก</button>
+        <button type="button" data-view="login">2. เข้าสู่ระบบ</button>
+      </div>
+
+      <!-- หน้าสมัครสมาชิก -->
+      <form id="register" novalidate>
+        <h2>สมัครสมาชิก</h2>
+        <label for="r-name">ชื่อ-นามสกุล</label>
+        <input id="r-name" type="text" maxlength="60" autocomplete="name">
+        <label for="r-user">ชื่อผู้ใช้ (อังกฤษ/ตัวเลข 3–20 ตัว)</label>
+        <input id="r-user" type="text" maxlength="20" autocomplete="username">
+        <label for="r-pass">รหัสผ่าน (อย่างน้อย 6 ตัว)</label>
+        <input id="r-pass" type="password" autocomplete="new-password">
+        <label for="r-pass2">ยืนยันรหัสผ่าน</label>
+        <input id="r-pass2" type="password" autocomplete="new-password">
+        <button type="submit" class="primary">สมัครสมาชิก</button>
+      </form>
+
+      <!-- หน้าเข้าสู่ระบบ -->
+      <form id="login" novalidate hidden>
+        <h2>เข้าสู่ระบบ</h2>
+        <label for="l-user">ชื่อผู้ใช้</label>
+        <input id="l-user" type="text" autocomplete="username">
+        <label for="l-pass">รหัสผ่าน</label>
+        <input id="l-pass" type="password" autocomplete="current-password">
+        <button type="submit" class="primary">เข้าสู่ระบบ</button>
+      </form>
+
+      <p class="msg" id="msg" role="alert"></p>
+    </main>
+
+  </div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const ADMIN_USER = 'aongry';
+  const ADMIN_HASH = '26c1a6a57527ca996162a5ac13f2cf94c26e7bff8352602b7598b18aedc9effe';   // แฮช SHA-256 ของรหัสแอดมิน (ไม่เก็บรหัสเป็นข้อความตรง ๆ)
+
+  if (sessionStorage.getItem('soom_session')) location.replace('voom.html');
+
+  const hash = async (u, p) => {
+    if (!window.crypto || !crypto.subtle) throw new Error('เบราว์เซอร์นี้ไม่รองรับการเข้ารหัส');
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('soom|' + u + '|' + p));
+    return [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
+  };
+  const getUsers = () => { try { return JSON.parse(localStorage.getItem('soom_users') || '{}'); } catch (e) { return {}; } };
+  const say = (t, ok) => { $('msg').textContent = t; $('msg').className = 'msg' + (ok ? ' ok' : ''); };
+
+  function show(view) {
+    $('register').hidden = view !== 'register';
+    $('login').hidden = view !== 'login';
+    document.querySelectorAll('.switch button').forEach(b => b.classList.toggle('is-active', b.dataset.view === view));
+    say('');
+  }
+  document.querySelector('.switch').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (b) show(b.dataset.view);
+  });
+
+  $('register').addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = $('r-name').value.trim(), user = $('r-user').value.trim().toLowerCase();
+    const pass = $('r-pass').value, pass2 = $('r-pass2').value;
+    const users = getUsers();
+    if (!name) return say('กรุณากรอกชื่อ-นามสกุล');
+    if (!/^[a-z0-9_.-]{3,20}$/.test(user)) return say('ชื่อผู้ใช้ต้องเป็นภาษาอังกฤษ ตัวเลข _ . - ยาว 3–20 ตัว');
+    if (user === ADMIN_USER) return say('ชื่อผู้ใช้นี้ถูกสงวนไว้ กรุณาใช้ชื่ออื่น');
+    if (users[user]) return say('ชื่อผู้ใช้นี้ถูกใช้แล้ว');
+    if (pass.length < 6) return say('รหัสผ่านต้องมีอย่างน้อย 6 ตัว');
+    if (pass !== pass2) return say('รหัสผ่านทั้งสองช่องไม่ตรงกัน');
+    try {
+      users[user] = {name, hash: await hash(user, pass)};
+      localStorage.setItem('soom_users', JSON.stringify(users));
+    } catch (err) { return say(err.message); }
+    $('register').reset();
+    show('login');
+    $('l-user').value = user;
+    say('สมัครสมาชิกสำเร็จ กรุณาเข้าสู่ระบบ', true);
+    $('l-pass').focus();
+  });
+
+  $('login').addEventListener('submit', async e => {
+    e.preventDefault();
+    const user = $('l-user').value.trim().toLowerCase(), pass = $('l-pass').value;
+    if (!user || !pass) return say('กรุณากรอกชื่อผู้ใช้และรหัสผ่าน');
+    try {
+      const h = await hash(user, pass);
+      let session = null;
+      if (user === ADMIN_USER) {
+        if (h === ADMIN_HASH) session = {username: ADMIN_USER, name: 'ผู้ดูแลระบบ', role: 'admin'};
+      } else {
+        const u = getUsers()[user];
+        if (!u) return say('ยังไม่มีบัญชีนี้ กรุณาสมัครสมาชิกก่อน');
+        if (u.hash === h) session = {username: user, name: u.name, role: 'user'};
+      }
+      if (!session) return say('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+      sessionStorage.setItem('soom_session', JSON.stringify(session));
+      location.replace('voom.html');
+    } catch (err) { say(err.message); }
+  });
+</script>
+</body>
+</html>
